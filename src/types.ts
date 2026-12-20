@@ -10,8 +10,6 @@ export interface ServerInfo {
   ping?: number;
 }
 
-export type WebviewMode = 'GUI_SCREEN' | 'HUD_OVERLAY' | 'NONE';
-
 export type Gamemode = 'survival' | 'creative' | 'adventure' | 'spectator';
 
 /** Where the player is looking, in degrees. */
@@ -61,7 +59,6 @@ export type LookingAt =
 export interface WebGUIClient {
   playerUuid: string;
   username: string;
-  webviewMode: WebviewMode;
   /** Namespaced dimension key, e.g. "minecraft:overworld" */
   dimension: string;
   pos: Vec3;
@@ -222,9 +219,6 @@ export type PostToGamePayload = PostToGameLog | PostToGameMessage | string;
 /**
  * The entity a player right-clicked to open the current GUI. Null when the page was opened
  * another way: by command, from a block or from an item.
- *
- * WebGUI's Paper plugin also uses it for a page bound to a WorldGuard region (2.10.0+). That one
- * has `kind: "region"`, `region`, `world` and `trigger`, and none of the entity fields.
  */
 export interface WebGUIEntity {
   /** Entity UUID */
@@ -234,18 +228,6 @@ export interface WebGUIEntity {
   /** Custom name if set, otherwise the entity type's display name */
   name: string;
   pos: Vec3;
-  /** The Citizens NPC id, for a page bound to an NPC on Paper. WebGUI 2.10.0+. */
-  npcId?: number;
-  /** The Citizens NPC's name. WebGUI 2.10.0+. */
-  npcName?: string;
-  /** `"region"` for a page a WorldGuard region opened on Paper. WebGUI 2.10.0+. */
-  kind?: 'region';
-  /** The WorldGuard region id. WebGUI 2.10.0+. */
-  region?: string;
-  /** The world the region is in. WebGUI 2.10.0+. */
-  world?: string;
-  /** Whether entering or leaving the region opened the page. WebGUI 2.10.0+. */
-  trigger?: 'enter' | 'leave';
 }
 
 /**
@@ -273,7 +255,7 @@ export interface WebGUIItem {
   count: number;
 }
 
-/** A key the HUD page asks the game to report; see {@link registerHotkey}. */
+/** A key the page asks the game to report; see {@link registerHotkey}. */
 export interface WebGUIHotkey {
   /** The page's own name for it, delivered back with every press and release. */
   id: string;
@@ -294,54 +276,12 @@ export interface WebGUIHotkeyEvent {
   id: string;
 }
 
-/** The optional part of `useHotkey` in the React, Vue and Svelte entry points. */
+/** The optional part of `useHotkey`. */
 export interface WebGUIHotkeyOptions {
   /** What the key does, in words a player understands. */
   description?: string;
   /** Called each time the key is released. */
   onRelease?: (event: WebGUIHotkeyEvent) => void;
-}
-
-/** The player's money, through the server's Vault economy. */
-export interface WebGUIBalance {
-  balance: number;
-  /** As the economy writes it, e.g. "$1,250.00". */
-  formatted: string;
-  /** The currency's plural name, possibly empty. */
-  currency: string;
-}
-
-/** Something the server lets pages sell, from `products` in its `server.json`. */
-export interface WebGUIProduct {
-  id: string;
-  name: string;
-  description: string;
-  price: number;
-  formatted: string;
-  /** False when the player lacks the product's permission. */
-  allowed: boolean;
-}
-
-/** The answer to {@link buy}: the product bought and the balance after. */
-export interface WebGUIPurchase extends WebGUIBalance {
-  product: string;
-}
-
-/** A LuckPerms group the player is in. */
-export interface WebGUIGroup {
-  name: string;
-  displayName: string;
-  weight: number;
-}
-
-/** The player's standing in LuckPerms. */
-export interface WebGUIRank {
-  primaryGroup: string;
-  groups: WebGUIGroup[];
-  prefix: string | null;
-  suffix: string | null;
-  /** The meta keys the server shares (`pageMetaKeys`); null for one the player has no value for. */
-  meta: Record<string, string | null>;
 }
 
 /** A server behind the proxy. */
@@ -355,69 +295,6 @@ export interface WebGUIProxyServer {
 export interface WebGUIServerList {
   current?: string;
   servers: WebGUIProxyServer[];
-}
-
-/** Where the player stands with AuthMe, and what its settings ask of a password. */
-export interface WebGUIAuthStatus {
-  loggedIn: boolean;
-  registered: boolean;
-  registrationEnabled: boolean;
-  /** Registering needs an email as well as the password. */
-  emailRequired: boolean;
-  /** Registering takes an email, but does not need one. */
-  emailOptional: boolean;
-  minPasswordLength: number;
-  maxPasswordLength: number;
-  /** How long AuthMe waits for the login before it kicks the player; 0 for no limit. */
-  timeoutSeconds: number;
-}
-
-/** One step of a quest. */
-export interface WebGUIQuestObjective {
-  /** Present when the quest plugin names its objectives (BetonQuest). */
-  id?: string;
-  text: string;
-  /** How far along the player is; absent for an objective that does not count. */
-  progress?: number;
-  goal?: number;
-  done: boolean;
-}
-
-/**
- * A quest the player has. From BetonQuest, which has no quest objects, it is a quest package
- * with the objectives the player has running in it.
- */
-export interface WebGUIQuest {
-  id: string;
-  name: string;
-  description: string;
-  completed: boolean;
-  objectives: WebGUIQuestObjective[];
-}
-
-/** The answer to {@link getQuests}. */
-export interface WebGUIQuestLog {
-  /** The quest plugin: "quests" (PikaMug's Quests) or "betonquest". */
-  source: 'quests' | 'betonquest';
-  quests: WebGUIQuest[];
-  /** BetonQuest's journal entries as text; absent with other quest plugins. */
-  journal?: string[];
-}
-
-/**
- * What killed a player. "environment" covers falling, drowning, fire — anything with no
- * entity behind it.
- */
-export type WebGUIKillerType = 'player' | 'mob' | 'environment';
-
-export interface WebGUIKiller {
-  type: WebGUIKillerType;
-  /** Display name: the player's name, or the mob's. Null when type is "environment". */
-  name: string | null;
-  /** The killer's UUID. Null when type is "environment". */
-  uuid: string | null;
-  /** Registry id such as "minecraft:zombie". Mobs only — a player's type is already "player". */
-  entityType?: string;
 }
 
 /** A toast in the corner of the screen, drawn like an advancement. */
@@ -465,18 +342,6 @@ export interface WebGUIChatMessage {
   sender?: { uuid: string; name?: string };
 }
 
-/** Payload of the "webgui:death" event, fired on the page that replaced the death screen. */
-export interface WebGUIDeath {
-  killer: WebGUIKiller;
-  /** Vanilla damage type id: "mob", "player", "fall", "lava", … */
-  cause: string;
-  /** The death message vanilla would have shown, e.g. "Steve was slain by Zombie". */
-  deathMessage: string;
-  hardcore: boolean;
-  /** False on hardcore — do not offer a respawn button, it will not work. */
-  canRespawn: boolean;
-}
-
 /** The screen in the world a page is on; see {@link WebGUINamespace.screen}. */
 export interface WebGUIScreen {
   /** The id the server placed it under. */
@@ -489,8 +354,6 @@ export interface WebGUIScreen {
 
 export interface WebGUINamespace {
   client?: WebGUIClient;
-  /** True on the HUD overlay, false on a full-screen page or a screen in the world. */
-  isHud?: boolean;
   /**
    * Set on a page shown on a screen in the world, absent everywhere else. Events such a page
    * sends reach the server with a "screen" field holding this id. Mod 2.7.0+.
@@ -503,11 +366,12 @@ export interface WebGUINamespace {
   /** Set when the GUI was opened from an item the server bound a page to; null otherwise. Mod 2.9.0+. */
   item?: WebGUIItem | null;
   postToGame: (payload: PostToGamePayload) => void;
-  closeGui: () => void;
-  /** Respawns the player. Only meaningful on the page that replaced the death screen. */
-  respawn?: () => void;
-  /** The death that opened this page, left here by the mod so late-loading code can read it. */
-  death?: WebGUIDeath | null;
+  /** Takes the cursor, the mouse and the keyboard from the game. */
+  focus: () => void;
+  /** Gives them back. */
+  unfocus: () => void;
+  /** Whether the page has them now; changes together with the "webgui:focus" and "webgui:blur" events. */
+  focused?: boolean;
   /** Subscribe to a named event emitted by the server via {@code WebviewApi.emitToPage}. */
   on: (eventName: string, handler: (data: unknown) => void) => void;
   /** Unsubscribe a previously registered handler. */
@@ -525,7 +389,7 @@ export interface WebGUINamespace {
   playSound?: (id: string, options?: WebGUISoundOptions) => void;
   /** Says something in chat as the player; trusted origins only. Mod 2.1.0+. */
   sendChat?: (message: string) => void;
-  /** Asks the game to report a key to the HUD page; resolves whether it will. Mod 2.9.0+. */
+  /** Asks the game to report a key to the page; resolves whether it will. Mod 2.9.0+. */
   registerHotkey?: (hotkey: WebGUIHotkey) => Promise<boolean>;
   /** Stops reporting a key registered with registerHotkey. Mod 2.9.0+. */
   unregisterHotkey?: (id: string) => void;
@@ -546,9 +410,10 @@ declare global {
     'webgui:entity': CustomEvent<WebGUIEntity | null>;
     'webgui:block': CustomEvent<WebGUIBlock | null>;
     'webgui:item': CustomEvent<WebGUIItem | null>;
+    'webgui:focus': CustomEvent<null>;
+    'webgui:blur': CustomEvent<null>;
     'webgui:hotkey': CustomEvent<WebGUIHotkeyEvent>;
     'webgui:hotkeyup': CustomEvent<WebGUIHotkeyEvent>;
-    'webgui:death': CustomEvent<WebGUIDeath>;
     'webgui:chat': CustomEvent<WebGUIChatMessage>;
   }
 }

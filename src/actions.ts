@@ -11,10 +11,26 @@ export function postToGame(payload: PostToGamePayload): void {
   globalThis.window.webgui?.postToGame(payload);
 }
 
-/** Closes the GUI or HUD the server opened. */
-export function closeGui(): void {
+/**
+ * Gives this page the cursor, the mouse and the keyboard; the game gets no input until
+ * {@link unfocus}. The mod answers with `webgui:focus` once the page has it.
+ *
+ * Refused for a page on a screen in the world. A no-op outside the mod.
+ */
+export function focus(): void {
   if (typeof globalThis.window === 'undefined') return;
-  globalThis.window.webgui?.closeGui();
+  globalThis.window.webgui?.focus();
+}
+
+/**
+ * Gives the input back to the game. The page stays open and drawn. The player can do the same
+ * with Escape, so listen to `webgui:blur` rather than assume focus lasts until this is called.
+ *
+ * Ignored while the player is dead.
+ */
+export function unfocus(): void {
+  if (typeof globalThis.window === 'undefined') return;
+  globalThis.window.webgui?.unfocus();
 }
 
 /**
@@ -31,17 +47,6 @@ export function closeGui(): void {
  */
 export function runCommand(command: string): void {
   postToGame({ channel: 'command', command });
-}
-
-/**
- * Respawns the player.
- *
- * Stands in for the vanilla Respawn button, and is the only way off a page that replaced
- * the death screen. Ignored by the mod when the player is not actually dead.
- */
-export function respawn(): void {
-  if (typeof globalThis.window === 'undefined') return;
-  globalThis.window.webgui?.respawn?.();
 }
 
 /**
@@ -78,9 +83,8 @@ export function playSound(id: string, options?: WebGUISoundOptions): void {
  * Hides the vanilla HUD elements this page draws itself, such as the hotbar or the boss bar.
  * Each call replaces the last; `hideVanilla([])` shows everything again.
  *
- * They stay hidden only while this page is on screen: a HUD page's while the HUD is shown, a
- * GUI's while it is open. When the page closes, navigates or reloads they come back on their
- * own. On Minecraft 1.20.1 the title and the action bar cannot be hidden. Mod 2.6.0 and
+ * They stay hidden only while this page is on screen. When it closes, navigates or reloads
+ * they come back on their own. On Minecraft 1.20.1 the title and the action bar cannot be hidden. Mod 2.6.0 and
  * newer; a no-op before that and outside the mod.
  *
  * @example
@@ -92,16 +96,16 @@ export function hideVanilla(elements: VanillaHudElement[]): void {
 }
 
 /**
- * Asks the game to report a key to this page, even though a HUD page never has focus. Each
+ * Asks the game to report a key to this page, even while the page has no focus. Each
  * press then fires `webgui:hotkey` and each release `webgui:hotkeyup`, with `{ id }`, while
  * no game screen is open; listen with {@link onHotkey}.
  *
  * Resolves true once the key is bound, and false when it is not: the key name is unknown,
  * the key is already bound to one of the game's own controls, the player switched page
- * hotkeys off, the page is not the HUD (only the HUD page can register), outside the mod
- * and with a mod older than 2.9.0. Never rejects.
+ * hotkeys off, the page is on a screen in the world, outside the mod and with a mod older
+ * than 2.9.0. Never rejects.
  *
- * Registrations end when the HUD page closes, navigates or reloads, and when the player
+ * Registrations end when the page closes, navigates or reloads, and when the player
  * leaves the server.
  *
  * @example

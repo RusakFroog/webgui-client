@@ -1,5 +1,31 @@
 # Changelog
 
+## Unreleased
+
+For the WebGUI fork with one page per player (protocol 2).
+
+### Changed
+
+- `closeGui()` is now `unfocus()`. Added `focus()`, `isFocused()` and the events `focus` and
+  `blur` for `onWebGUIEvent` and `useWebGUIEvent`.
+- `npm install` from git builds `dist`: `prepare` runs `tsup`.
+
+### Removed
+
+- The React and Svelte entry points. The core and `@webgui/client/vue` stay.
+- What the Paper plugin no longer answers: Vault (`getBalance`, `getProducts`, `buy`,
+  `onBalanceChange`, `watchBalance`, `useBalance`), Quests and BetonQuest (`getQuests`,
+  `onQuestsChange`, `watchQuests`, `useQuests`), LuckPerms (`hasPermissions`, `hasPermission`,
+  `getRank`, `onPermissionsChange`, `watchRank`, `watchPermissions`, `useRank`, `usePermissions`,
+  `usePermission`) and AuthMe (`getAuthStatus`, `login`, `register`), with `WebGUIRemote`,
+  `remoteLoading` and the types of their data.
+- `respawn`, `useRespawn`, `useWebGUIDeath`, `deathStore` and the death types: the server sends the
+  page its own event.
+- `isReady`, `usePostToGame`, `usePlaySound`, `useCloseGui`, `getServerSnapshot` of the stores.
+- `isHud` and `webviewMode`: the player has one page.
+- The Citizens and WorldGuard fields of `WebGUIEntity`: `npcId`, `npcName`, `kind`, `region`, `world`
+  and `trigger`.
+
 ## 1.13.0 - 2026-12-07
 
 For WebGUI 2.10.0. The new functions talk to WebGUI's Paper plugin, and the permission ones also to

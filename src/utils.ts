@@ -5,9 +5,9 @@ export function isInMod(): boolean {
   return typeof globalThis.window?.webgui !== 'undefined';
 }
 
-/** Whether the mod has sent the value yet. */
-export function isReady(value: unknown): boolean {
-  return value !== null && value !== undefined;
+/** Whether this page has the cursor and the keyboard right now; always false outside the mod. */
+export function isFocused(): boolean {
+  return globalThis.window?.webgui?.focused === true;
 }
 
 /**

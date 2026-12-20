@@ -5,15 +5,11 @@ import {
   installWebgui,
   makeBlock,
   makeClient,
-  makeDeath,
   makeItem,
   emitBlock,
   emitClient,
-  emitDeath,
   emitHotkey,
   emitItem,
-  installServer,
-  serverReply,
 } from './helpers';
 
 /** Lets the promise registerHotkey returned settle. */
@@ -49,22 +45,6 @@ describe('vue bindings', () => {
 
     emitClient(makeClient({ username: 'Bob' }));
     expect(client.value?.username).toBe('Alex');
-  });
-
-  it('useWebGUIDeath seeds from the snapshot', async () => {
-    installWebgui({ death: makeDeath() });
-    const { useWebGUIDeath } = await import('../src/vue/index');
-    const { value: death, stop } = inScope(() => useWebGUIDeath());
-    expect(death.value?.killer.name).toBe('Zombie');
-    stop();
-  });
-
-  it('useWebGUIDeath follows a later event', async () => {
-    const { useWebGUIDeath } = await import('../src/vue/index');
-    const { value: death, stop } = inScope(() => useWebGUIDeath());
-    emitDeath(makeDeath({ cause: 'fall' }));
-    expect(death.value?.cause).toBe('fall');
-    stop();
   });
 
   it('useWebGUISelector narrows to one field', async () => {
@@ -153,19 +133,7 @@ describe('vue bindings', () => {
 
   it('re-exports the core surface', async () => {
     const mod = await import('../src/vue/index');
-    expect(typeof mod.respawn).toBe('function');
+    expect(typeof mod.postToGame).toBe('function');
     expect(typeof mod.getToken).toBe('function');
-  });
-
-  it('useQuests loads the quests and asks again when they change', async () => {
-    let n = 0;
-    installServer(() => ({ ok: true, source: 'quests', quests: [{ id: `q${++n}` }] }));
-    const { useQuests } = await import('../src/vue/index');
-    const { value: quests, stop } = inScope(() => useQuests());
-    expect(quests.value.loading).toBe(true);
-    await vi.waitFor(() => expect(quests.value.data?.quests[0].id).toBe('q1'));
-    serverReply('webgui:quests', { op: 'changed' });
-    await vi.waitFor(() => expect(quests.value.data?.quests[0].id).toBe('q2'));
-    stop();
   });
 });

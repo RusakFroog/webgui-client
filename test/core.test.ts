@@ -4,12 +4,10 @@ import {
   installWebgui,
   makeBlock,
   makeClient,
-  makeDeath,
   makeEntity,
   makeItem,
   emitBlock,
   emitClient,
-  emitDeath,
   emitEntity,
   emitHotkey,
   emitItem,
@@ -21,10 +19,9 @@ beforeEach(() => {
 
 describe('stores', () => {
   it('start null and follow their event', async () => {
-    const { clientStore, entityStore, deathStore } = await import('../src/store');
+    const { clientStore, entityStore } = await import('../src/store');
     expect(clientStore.get()).toBeNull();
     expect(entityStore.get()).toBeNull();
-    expect(deathStore.get()).toBeNull();
 
     const client = makeClient({ username: 'Alex' });
     emitClient(client);
@@ -35,22 +32,16 @@ describe('stores', () => {
     expect(entityStore.get()).toEqual(entity);
     emitEntity(null);
     expect(entityStore.get()).toBeNull();
-
-    const death = makeDeath();
-    emitDeath(death);
-    expect(deathStore.get()).toEqual(death);
   });
 
   it('seed from window.webgui for events that already fired', async () => {
-    // The mod fires webgui:death once, right after the document loads. A bundle that
+    // The mod fires webgui:entity once, right after the document loads. A bundle that
     // only subscribes later would miss it entirely without this snapshot.
-    const death = makeDeath({ deathMessage: 'Steve fell from a high place' });
-    installWebgui({ client: makeClient(), entity: makeEntity(), death });
+    installWebgui({ client: makeClient(), entity: makeEntity() });
 
-    const { clientStore, entityStore, deathStore } = await import('../src/store');
+    const { clientStore, entityStore } = await import('../src/store');
     expect(clientStore.get()?.username).toBe('Steve');
     expect(entityStore.get()?.name).toBe('Librarian');
-    expect(deathStore.get()).toEqual(death);
   });
 
   it('notify subscribers and stop after unsubscribe', async () => {
@@ -65,12 +56,6 @@ describe('stores', () => {
     emitClient(makeClient({ username: 'Bob' }));
     expect(seen).toHaveBeenCalledTimes(1);
   });
-
-  it('report null for server rendering', async () => {
-    const { clientStore } = await import('../src/store');
-    emitClient(makeClient());
-    expect(clientStore.getServerSnapshot()).toBeNull();
-  });
 });
 
 describe('selectorStore', () => {
@@ -84,8 +69,7 @@ describe('selectorStore', () => {
     emitClient(makeClient({ pos: { x: 1, y: 64, z: 0 } }));
     const first = pos.get();
 
-    // Same x, different object: a naive selector would hand React a new reference every
-    // read and spin useSyncExternalStore forever.
+    // Same x, different object: a naive selector would hand out a new reference every read.
     emitClient(makeClient({ pos: { x: 1, y: 70, z: 5 } }));
     expect(pos.get()).toBe(first);
 
@@ -103,41 +87,42 @@ describe('selectorStore', () => {
 describe('actions', () => {
   it('reach window.webgui', async () => {
     const ns = installWebgui();
-    const { postToGame, closeGui, runCommand, respawn } = await import('../src/actions');
+    const { postToGame, focus, unfocus, runCommand } = await import('../src/actions');
 
     postToGame({ channel: 'shop:buy', item: 'diamond' });
     expect(ns.postToGame).toHaveBeenCalledWith({ channel: 'shop:buy', item: 'diamond' });
 
-    closeGui();
-    expect(ns.closeGui).toHaveBeenCalled();
+    focus();
+    expect(ns.focus).toHaveBeenCalled();
+
+    unfocus();
+    expect(ns.unfocus).toHaveBeenCalled();
 
     runCommand('spawn');
     expect(ns.postToGame).toHaveBeenCalledWith({ channel: 'command', command: 'spawn' });
-
-    respawn();
-    expect(ns.respawn).toHaveBeenCalled();
   });
 
   it('are no-ops outside the mod', async () => {
-    const { postToGame, closeGui, runCommand, respawn } = await import('../src/actions');
+    const { postToGame, focus, unfocus, runCommand } = await import('../src/actions');
     expect(() => {
       postToGame('hi');
-      closeGui();
+      focus();
+      unfocus();
       runCommand('spawn');
-      respawn();
     }).not.toThrow();
-  });
-
-  it('tolerate a mod build with no respawn support', async () => {
-    // respawn arrived in 1.7.1; a page may well be running against an older client.
-    const ns = installWebgui();
-    delete (ns as { respawn?: () => void }).respawn;
-    const { respawn } = await import('../src/actions');
-    expect(() => respawn()).not.toThrow();
   });
 });
 
 describe('utils', () => {
+  it('isFocused reflects the flag the mod sets', async () => {
+    const { isFocused } = await import('../src/utils');
+    expect(isFocused()).toBe(false);
+    const ns = installWebgui();
+    expect(isFocused()).toBe(false);
+    ns.focused = true;
+    expect(isFocused()).toBe(true);
+  });
+
   it('isInMod reflects the namespace', async () => {
     const { isInMod } = await import('../src/utils');
     expect(isInMod()).toBe(false);

@@ -1,22 +1,16 @@
-import type { WebGUIBlock, WebGUIClient, WebGUIEntity, WebGUIDeath, WebGUIItem } from './types';
+import type { WebGUIBlock, WebGUIClient, WebGUIEntity, WebGUIItem } from './types';
 
 type Listener = () => void;
 
 /**
- * The one state primitive every framework binding is built on.
- *
- * Deliberately shaped for React's `useSyncExternalStore` — a no-argument listener plus a
- * snapshot getter — because that is the strictest of the three contracts. Vue's `ref` and
- * Svelte's readable are both trivially derived from it; going the other way is not.
+ * The one state primitive the Vue composables are built on: a no-argument listener plus a
+ * getter.
  */
 export interface WebGUIStore<T> {
   /** Registers a listener, returns the unsubscribe function. */
   subscribe(listener: Listener): () => void;
   /** The current value. Never throws; returns null before the mod has sent anything. */
   get(): T | null;
-  /** Always null: there is no mod during server rendering, and pretending otherwise
-   *  produces hydration mismatches. */
-  getServerSnapshot(): null;
 }
 
 /**
@@ -52,7 +46,6 @@ function createEventStore<T>(
       };
     },
     get: () => value,
-    getServerSnapshot: () => null,
   };
 }
 
@@ -78,10 +71,6 @@ export const blockStore: WebGUIStore<WebGUIBlock> =
 export const itemStore: WebGUIStore<WebGUIItem> =
   createEventStore<WebGUIItem>('webgui:item', (ns) => ns.item);
 
-/** The death that opened this page. Only ever set on a custom death screen. */
-export const deathStore: WebGUIStore<WebGUIDeath> =
-  createEventStore<WebGUIDeath>('webgui:death', (ns) => ns.death);
-
 /**
  * Derives a store from the client one, re-notifying only when the selected value changes.
  *
@@ -101,13 +90,12 @@ export function selectorStore<T>(
       const c = clientStore.get();
       if (c === null) return null;
       const next = selector(c);
-      // Returning the previous reference keeps useSyncExternalStore from looping on
-      // selectors that build a fresh object each call.
+      // The previous reference, so a selector that builds a fresh object each call does not
+      // look like a change.
       if (seeded && last !== null && equalFn(last, next)) return last;
       last = next;
       seeded = true;
       return next;
     },
-    getServerSnapshot: () => null,
   };
 }

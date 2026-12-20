@@ -2,7 +2,6 @@
 export type {
   Vec3,
   ServerInfo,
-  WebviewMode,
   Gamemode,
   Look,
   WebGUIClient,
@@ -19,9 +18,6 @@ export type {
   WebGUIEntity,
   WebGUIBlock,
   WebGUIItem,
-  WebGUIKillerType,
-  WebGUIKiller,
-  WebGUIDeath,
   WebGUIScreen,
   WebGUINamespace,
   PostToGameLog,
@@ -34,29 +30,20 @@ export type {
   WebGUIHotkey,
   WebGUIHotkeyEvent,
   WebGUIHotkeyOptions,
-  WebGUIBalance,
-  WebGUIProduct,
-  WebGUIPurchase,
-  WebGUIGroup,
-  WebGUIRank,
   WebGUIProxyServer,
   WebGUIServerList,
-  WebGUIAuthStatus,
-  WebGUIQuestObjective,
-  WebGUIQuest,
-  WebGUIQuestLog,
 } from './types';
 
 // State
 export type { WebGUIStore } from './store';
-export { clientStore, entityStore, blockStore, itemStore, deathStore, selectorStore } from './store';
+export { clientStore, entityStore, blockStore, itemStore, selectorStore } from './store';
 
 // Actions
 export {
   postToGame,
-  closeGui,
+  focus,
+  unfocus,
   runCommand,
-  respawn,
   showToast,
   playSound,
   hideVanilla,
@@ -69,7 +56,7 @@ export {
 // Helpers
 export {
   isInMod,
-  isReady,
+  isFocused,
   getToken,
   onWebGUIEvent,
   gameAsset,
@@ -79,29 +66,5 @@ export {
   worldScreen,
 } from './utils';
 
-// Server plugin integrations (WebGUI for Paper)
-export type { WebGUIRemote } from './integrations';
-export {
-  WebGUIRequestError,
-  request,
-  getBalance,
-  getProducts,
-  buy,
-  onBalanceChange,
-  hasPermissions,
-  hasPermission,
-  getRank,
-  onPermissionsChange,
-  getServers,
-  connect,
-  getAuthStatus,
-  login,
-  register,
-  getQuests,
-  onQuestsChange,
-  remoteLoading,
-  watchBalance,
-  watchQuests,
-  watchRank,
-  watchPermissions,
-} from './integrations';
+// Requests to the server's WebGUI plugin
+export { WebGUIRequestError, request, getServers, connect } from './integrations';
