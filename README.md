@@ -163,6 +163,16 @@ a failure rejects with a `WebGUIRequestError` whose `code` is the server's reaso
 `request(channel, payload, timeoutMs?)` is the request they are built on, for a channel of your
 own.
 
+`callServerRpc(method, args?)` calls a method a plugin registered with `WebGUI.registerRpc` and
+resolves with what its handler returns. A failure rejects with a `WebGUIRequestError` whose `code`
+is `unknown_method`, `timeout` (no answer in 30 seconds), `rate_limited`, `unsupported` (a server
+without the Paper plugin, or a mod older than 2.11.1), the handler's own code, or `not_in_mod`
+outside the game. A page on a screen in the world cannot make calls.
+
+```ts
+const { balance } = await callServerRpc<{ balance: number }>('shop.buy', { id: 'sword' });
+```
+
 ## Events that fire before your code runs
 
 The mod sets `window.webgui.client` / `.entity` / `.block` / `.item` before the page's scripts

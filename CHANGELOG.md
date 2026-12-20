@@ -13,6 +13,13 @@ For the WebGUI fork with one page per player (protocol 2).
   `blur` for `onWebGUIEvent` and `useWebGUIEvent`.
 - `npm install` from git builds `dist`: `prepare` runs `tsup`.
 
+### Added
+
+- `callServerRpc(method, args?)`: calls a method a Paper plugin registered with
+  `WebGUI.registerRpc` and resolves with what it returns. Rejects with a `WebGUIRequestError` whose
+  `code` is `unknown_method`, `timeout`, `rate_limited`, `unsupported`, the handler's own code, or
+  `not_in_mod`. WebGUI 2.11.1+.
+
 ### Removed
 
 - The React and Svelte entry points. The core and `@webgui/client/vue` stay.

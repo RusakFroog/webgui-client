@@ -71,4 +71,4 @@ export {
 } from './utils';
 
 // Requests to the server's WebGUI plugin
-export { WebGUIRequestError, request, getServers, connect } from './integrations';
+export { WebGUIRequestError, request, callServerRpc, getServers, connect } from './integrations';

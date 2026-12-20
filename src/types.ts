@@ -403,6 +403,11 @@ export interface WebGUINamespace {
   registerHotkey?: (hotkey: WebGUIHotkey) => Promise<boolean>;
   /** Stops reporting a key registered with registerHotkey. Mod 2.9.0+. */
   unregisterHotkey?: (id: string) => void;
+  /**
+   * Calls a method a server plugin registered; resolves with what it returns, rejects with an
+   * Error whose `code` says why. Mod 2.11.1+.
+   */
+  callServerRpc?: (method: string, args?: unknown) => Promise<unknown>;
   /** Values of the server's shared placeholders. Mod 2.1.0+. */
   resolvePlaceholders?: (keys: string[]) => Promise<Record<string, string | null>>;
   /** @internal handler registry used by on/off */

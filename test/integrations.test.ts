@@ -57,6 +57,35 @@ describe('request', () => {
   });
 });
 
+describe('callServerRpc', () => {
+  it('passes method and args to the mod and resolves with the answer', async () => {
+    const ns = installWebgui({ callServerRpc: vi.fn(async () => ({ balance: 3 })) });
+    const { callServerRpc } = await import('../src/integrations');
+    await expect(callServerRpc('shop.buy', { id: 'sword' })).resolves.toEqual({ balance: 3 });
+    expect(ns.callServerRpc).toHaveBeenCalledWith('shop.buy', { id: 'sword' });
+  });
+
+  it('rejects with the code the mod gives', async () => {
+    const failure = Object.assign(new Error('callServerRpc shop.buy: unknown_method'), { code: 'unknown_method' });
+    installWebgui({ callServerRpc: vi.fn(async () => Promise.reject(failure)) });
+    const { callServerRpc, WebGUIRequestError } = await import('../src/integrations');
+    const error = await callServerRpc('shop.buy').catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(WebGUIRequestError);
+    expect((error as InstanceType<typeof WebGUIRequestError>).code).toBe('unknown_method');
+  });
+
+  it('rejects with unsupported on a mod without it', async () => {
+    installWebgui();
+    const { callServerRpc } = await import('../src/integrations');
+    await expect(callServerRpc('shop.buy')).rejects.toMatchObject({ code: 'unsupported' });
+  });
+
+  it('rejects with not_in_mod in a normal browser tab', async () => {
+    const { callServerRpc } = await import('../src/integrations');
+    await expect(callServerRpc('shop.buy')).rejects.toMatchObject({ code: 'not_in_mod' });
+  });
+});
+
 describe('connect', () => {
   it('sends what the server handler expects', async () => {
     const ns = server(() => ({ ok: true }));
