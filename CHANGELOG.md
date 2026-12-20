@@ -6,6 +6,9 @@ For the WebGUI fork with one page per player (protocol 2).
 
 ### Changed
 
+- `postToGame()` is now `emitServer()`, and the types `PostToGame*` are `EmitServer*`. The old
+  names stay as deprecated aliases. On a mod from before the rename `emitServer()` sends through
+  `postToGame`.
 - `closeGui()` is now `unfocus()`. Added `focus()`, `isFocused()` and the events `focus` and
   `blur` for `onWebGUIEvent` and `useWebGUIEvent`.
 - `npm install` from git builds `dist`: `prepare` runs `tsup`.

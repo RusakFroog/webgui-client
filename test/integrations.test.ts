@@ -16,7 +16,7 @@ describe('request', () => {
     const { getServers } = await import('../src/integrations');
     const list = await getServers();
     expect(list.current).toBe('lobby');
-    const sent = ns.postToGame.mock.calls[0][0] as Record<string, unknown>;
+    const sent = ns.emitServer.mock.calls[0][0] as Record<string, unknown>;
     expect(sent.channel).toBe('webgui:proxy');
     expect(sent.op).toBe('servers');
     expect(typeof sent.id).toBe('string');
@@ -26,7 +26,7 @@ describe('request', () => {
     const ns = installWebgui();
     const { request } = await import('../src/integrations');
     const pending = request('shop', { op: 'balance' });
-    const id = (ns.postToGame.mock.calls[0][0] as Record<string, unknown>).id;
+    const id = (ns.emitServer.mock.calls[0][0] as Record<string, unknown>).id;
     reply('shop', { id: 'someone-else', ok: true, balance: 1 });
     reply('shop', { op: 'balance', balance: 2 });
     reply('shop', { id, ok: true, balance: 3 });
@@ -62,7 +62,7 @@ describe('connect', () => {
     const ns = server(() => ({ ok: true }));
     const { connect } = await import('../src/integrations');
     await connect('lobby');
-    const sent = ns.postToGame.mock.calls.map(([p]) => {
+    const sent = ns.emitServer.mock.calls.map(([p]) => {
       const { id: _id, ...rest } = p as unknown as Record<string, unknown>;
       return rest;
     });

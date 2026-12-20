@@ -133,7 +133,7 @@ describe('vue bindings', () => {
 
   it('re-exports the core surface', async () => {
     const mod = await import('../src/vue/index');
-    expect(typeof mod.postToGame).toBe('function');
+    expect(typeof mod.emitServer).toBe('function');
     expect(typeof mod.getToken).toBe('function');
   });
 });

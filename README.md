@@ -85,7 +85,7 @@ Against an older mod `blockStore` and `itemStore` stay null.
 
 ### Actions
 
-`postToGame`, `focus`, `unfocus`, `runCommand`, `sendChat`, `showToast`, `playSound`,
+`emitServer`, `focus`, `unfocus`, `runCommand`, `sendChat`, `showToast`, `playSound`,
 `hideVanilla` — plain functions in both entry points.
 
 All of them are no-ops outside the mod, so a page can run in a normal browser tab without

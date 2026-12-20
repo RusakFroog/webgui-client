@@ -87,10 +87,14 @@ describe('selectorStore', () => {
 describe('actions', () => {
   it('reach window.webgui', async () => {
     const ns = installWebgui();
-    const { postToGame, focus, unfocus, runCommand } = await import('../src/actions');
+    const { emitServer, postToGame, focus, unfocus, runCommand } = await import('../src/actions');
 
-    postToGame({ channel: 'shop:buy', item: 'diamond' });
-    expect(ns.postToGame).toHaveBeenCalledWith({ channel: 'shop:buy', item: 'diamond' });
+    emitServer({ channel: 'shop:buy', item: 'diamond' });
+    expect(ns.emitServer).toHaveBeenCalledWith({ channel: 'shop:buy', item: 'diamond' });
+
+    postToGame({ channel: 'old' });
+    expect(ns.emitServer).toHaveBeenCalledWith({ channel: 'old' });
+    expect(ns.postToGame).not.toHaveBeenCalled();
 
     focus();
     expect(ns.focus).toHaveBeenCalled();
@@ -99,12 +103,20 @@ describe('actions', () => {
     expect(ns.unfocus).toHaveBeenCalled();
 
     runCommand('spawn');
-    expect(ns.postToGame).toHaveBeenCalledWith({ channel: 'command', command: 'spawn' });
+    expect(ns.emitServer).toHaveBeenCalledWith({ channel: 'command', command: 'spawn' });
+  });
+
+  it('fall back to postToGame on a mod from before emitServer', async () => {
+    const ns = installWebgui({ emitServer: undefined });
+    const { emitServer } = await import('../src/actions');
+    emitServer({ channel: 'shop:buy' });
+    expect(ns.postToGame).toHaveBeenCalledWith({ channel: 'shop:buy' });
   });
 
   it('are no-ops outside the mod', async () => {
-    const { postToGame, focus, unfocus, runCommand } = await import('../src/actions');
+    const { emitServer, postToGame, focus, unfocus, runCommand } = await import('../src/actions');
     expect(() => {
+      emitServer('hi');
       postToGame('hi');
       focus();
       unfocus();

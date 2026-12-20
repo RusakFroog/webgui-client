@@ -20,6 +20,9 @@ export type {
   WebGUIItem,
   WebGUIScreen,
   WebGUINamespace,
+  EmitServerLog,
+  EmitServerMessage,
+  EmitServerPayload,
   PostToGameLog,
   PostToGameMessage,
   PostToGamePayload,
@@ -40,6 +43,7 @@ export { clientStore, entityStore, blockStore, itemStore, selectorStore } from '
 
 // Actions
 export {
+  emitServer,
   postToGame,
   focus,
   unfocus,

@@ -203,18 +203,25 @@ export interface ScreenTitle {
   subtitle: string | null;
 }
 
-export interface PostToGameLog {
+export interface EmitServerLog {
   channel: 'log';
   level?: 'info' | 'warn' | 'error' | 'debug';
   message: string;
 }
 
-export interface PostToGameMessage {
+export interface EmitServerMessage {
   channel: string;
   [key: string]: unknown;
 }
 
-export type PostToGamePayload = PostToGameLog | PostToGameMessage | string;
+export type EmitServerPayload = EmitServerLog | EmitServerMessage | string;
+
+/** @deprecated Use {@link EmitServerLog}. */
+export type PostToGameLog = EmitServerLog;
+/** @deprecated Use {@link EmitServerMessage}. */
+export type PostToGameMessage = EmitServerMessage;
+/** @deprecated Use {@link EmitServerPayload}. */
+export type PostToGamePayload = EmitServerPayload;
 
 /**
  * The entity a player right-clicked to open the current GUI. Null when the page was opened
@@ -365,7 +372,10 @@ export interface WebGUINamespace {
   block?: WebGUIBlock | null;
   /** Set when the GUI was opened from an item the server bound a page to; null otherwise. Mod 2.9.0+. */
   item?: WebGUIItem | null;
-  postToGame: (payload: PostToGamePayload) => void;
+  /** Sends a page event to the server. Absent before the mod renamed `postToGame`. */
+  emitServer?: (payload: EmitServerPayload) => void;
+  /** @deprecated Use `emitServer`; kept by the mod as an alias of it. */
+  postToGame: (payload: EmitServerPayload) => void;
   /** Takes the cursor, the mouse and the keyboard from the game. */
   focus: () => void;
   /** Gives them back. */

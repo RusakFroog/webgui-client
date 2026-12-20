@@ -6,7 +6,7 @@ import type {
   WebGUIHotkey,
   WebGUIItem,
   WebGUINamespace,
-  PostToGamePayload,
+  EmitServerPayload,
 } from '../src/types';
 
 export function makeClient(overrides: Partial<WebGUIClient> = {}): WebGUIClient {
@@ -60,15 +60,16 @@ type Spy = ReturnType<typeof vi.fn>;
 /** Installs a fake `window.webgui` with spy-backed methods and returns it. */
 export function installWebgui(
   overrides: Partial<WebGUINamespace> = {},
-): WebGUINamespace & { postToGame: Spy; focus: Spy; unfocus: Spy } {
+): WebGUINamespace & { emitServer: Spy; postToGame: Spy; focus: Spy; unfocus: Spy } {
   const ns = {
-    postToGame: vi.fn((_payload: PostToGamePayload) => {}),
+    emitServer: vi.fn((_payload: EmitServerPayload) => {}),
+    postToGame: vi.fn((_payload: EmitServerPayload) => {}),
     focus: vi.fn(() => {}),
     unfocus: vi.fn(() => {}),
     on: vi.fn(),
     off: vi.fn(),
     ...overrides,
-  } as WebGUINamespace & { postToGame: Spy; focus: Spy; unfocus: Spy };
+  } as WebGUINamespace & { emitServer: Spy; postToGame: Spy; focus: Spy; unfocus: Spy };
   (window as unknown as { webgui: WebGUINamespace }).webgui = ns;
   return ns;
 }
@@ -123,7 +124,7 @@ export function installServer(
   answer: (request: Record<string, unknown>) => Record<string, unknown> | undefined,
 ): ReturnType<typeof installWebgui> {
   const ns = installWebgui();
-  ns.postToGame.mockImplementation((payload: PostToGamePayload) => {
+  ns.emitServer.mockImplementation((payload: EmitServerPayload) => {
     const request = payload as unknown as Record<string, unknown>;
     const out = answer(request);
     if (out) queueMicrotask(() => serverReply(String(request.channel), { ...out, id: request.id }));

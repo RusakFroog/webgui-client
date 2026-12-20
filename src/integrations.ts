@@ -1,3 +1,4 @@
+import { emitServer } from './actions';
 import { onWebGUIEvent } from './utils';
 import type { WebGUIServerList } from './types';
 
@@ -51,7 +52,7 @@ export function request<T = Record<string, unknown>>(
       off();
       reject(new WebGUIRequestError('no_answer'));
     }, timeoutMs);
-    globalThis.window.webgui!.postToGame({ ...payload, channel, id } as never);
+    emitServer({ ...payload, channel, id } as never);
   });
 }
 

@@ -1,4 +1,4 @@
-import type { PostToGamePayload, VanillaHudElement, WebGUIHotkey, WebGUISoundOptions, WebGUIToast } from './types';
+import type { EmitServerPayload, VanillaHudElement, WebGUIHotkey, WebGUISoundOptions, WebGUIToast } from './types';
 
 /**
  * Sends a message to the server, where it arrives as a page event.
@@ -6,9 +6,18 @@ import type { PostToGamePayload, VanillaHudElement, WebGUIHotkey, WebGUISoundOpt
  * A no-op outside the mod, so the same page can run in a normal browser tab without
  * guards at every call site.
  */
-export function postToGame(payload: PostToGamePayload): void {
+export function emitServer(payload: EmitServerPayload): void {
   if (typeof globalThis.window === 'undefined') return;
-  globalThis.window.webgui?.postToGame(payload);
+  const ns = globalThis.window.webgui;
+  if (!ns) return;
+  // A mod from before the rename has only postToGame.
+  if (typeof ns.emitServer === 'function') ns.emitServer(payload);
+  else ns.postToGame?.(payload);
+}
+
+/** @deprecated Use {@link emitServer}. */
+export function postToGame(payload: EmitServerPayload): void {
+  emitServer(payload);
 }
 
 /**
@@ -46,7 +55,7 @@ export function unfocus(): void {
  * runCommand('give @s minecraft:diamond 1');
  */
 export function runCommand(command: string): void {
-  postToGame({ channel: 'command', command });
+  emitServer({ channel: 'command', command });
 }
 
 /**
