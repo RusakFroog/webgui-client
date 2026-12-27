@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.11.0 - 2.11.2
 
 For the WebGUI fork with one page per player (protocol 2).
 
@@ -19,6 +19,8 @@ For the WebGUI fork with one page per player (protocol 2).
   `WebGUI.registerRpc` and resolves with what it returns. Rejects with a `WebGUIRequestError` whose
   `code` is `unknown_method`, `timeout`, `rate_limited`, `unsupported`, the handler's own code, or
   `not_in_mod`. WebGUI 2.11.1+.
+- `showPlayerModel(rect)` and `usePlayerModel(elementRef)`: the game draws the player's own model
+  over a part of the page. WebGUI 2.11.1+.
 
 ### Removed
 

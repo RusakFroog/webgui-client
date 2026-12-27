@@ -1,4 +1,11 @@
-import type { EmitServerPayload, VanillaHudElement, WebGUIHotkey, WebGUISoundOptions, WebGUIToast } from './types';
+import type {
+  EmitServerPayload,
+  VanillaHudElement,
+  WebGUIHotkey,
+  WebGUIRect,
+  WebGUISoundOptions,
+  WebGUIToast,
+} from './types';
 
 /**
  * Sends a message to the server, where it arrives as a page event.
@@ -102,6 +109,24 @@ export function playSound(id: string, options?: WebGUISoundOptions): void {
 export function hideVanilla(elements: VanillaHudElement[]): void {
   if (typeof globalThis.window === 'undefined') return;
   globalThis.window.webgui?.hideVanilla?.(elements);
+}
+
+/**
+ * Has the game draw the player's own model in this part of the page, as in the vanilla
+ * inventory: with their skin, armor and held item, looking at the cursor. Each call replaces
+ * the last; `null` takes the model away, and so does closing or reloading the page.
+ *
+ * The model is always above the page, so nothing of the page can cover it. Returns false when
+ * it cannot be drawn: outside the mod, on a screen in the world and with a mod older than 2.11.1.
+ *
+ * @example
+ * showPlayerModel(element.getBoundingClientRect());
+ */
+export function showPlayerModel(rect: WebGUIRect | null): boolean {
+  const ns = globalThis.window?.webgui;
+  if (!ns?.showPlayerModel || ns.screen) return false;
+  ns.showPlayerModel(rect);
+  return true;
 }
 
 /**

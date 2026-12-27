@@ -86,7 +86,7 @@ Against an older mod `blockStore` and `itemStore` stay null.
 ### Actions
 
 `emitServer`, `focus`, `unfocus`, `runCommand`, `sendChat`, `showToast`, `playSound`,
-`hideVanilla` — plain functions in both entry points.
+`hideVanilla`, `showPlayerModel` — plain functions in both entry points.
 
 All of them are no-ops outside the mod, so a page can run in a normal browser tab without
 guards at every call site.
@@ -99,6 +99,7 @@ guards at every call site.
 | `getToken(param?)` | `useWebGUIToken(param?)` |
 | `onWebGUIEvent(name, fn)` | `useWebGUIEvent(name, fn)` |
 | `hideVanilla(elements)` | `useHideVanilla(elements)` |
+| `showPlayerModel(rect)` | `usePlayerModel(elementRef)` |
 
 ### Hotkeys
 

@@ -11,6 +11,7 @@ import {
   registerHotkey,
   runCommand,
   sendChat,
+  showPlayerModel,
   showToast,
   unregisterHotkey,
 } from '../actions';
@@ -115,6 +116,53 @@ export function useShowToast(): (toast: WebGUIToast) => void {
 export function useHideVanilla(elements: VanillaHudElement[]): void {
   hideVanilla(elements);
   onScopeDispose(() => hideVanilla([]));
+}
+
+/**
+ * Has the game draw the player's model over `element` for as long as the calling component
+ * lives, following the element as it moves and resizes. See {@link showPlayerModel}.
+ *
+ * Returns a ref that says whether the game draws it: false until the element is mounted, and
+ * wherever `showPlayerModel` returns false, so the page can show something else instead.
+ */
+export function usePlayerModel(element: Readonly<Ref<HTMLElement | null>>): Readonly<Ref<boolean>> {
+  const shown = ref(false);
+  let frame = 0;
+  let last = '';
+
+  // Every frame: no observer reports an element that moved without changing its size.
+  function track(target: HTMLElement): void {
+    const rect = target.getBoundingClientRect();
+    const key = [rect.x, rect.y, rect.width, rect.height, window.innerWidth, window.innerHeight].join();
+    if (key !== last) {
+      last = key;
+      shown.value = showPlayerModel(rect);
+    }
+    if (shown.value) {
+      frame = requestAnimationFrame(() => track(target));
+    }
+  }
+
+  function stop(): void {
+    cancelAnimationFrame(frame);
+    last = '';
+    if (shown.value) {
+      showPlayerModel(null);
+      shown.value = false;
+    }
+  }
+
+  watch(
+    element,
+    (target) => {
+      stop();
+      if (target) track(target);
+    },
+    { immediate: true, flush: 'post' },
+  );
+  onScopeDispose(stop);
+
+  return shown;
 }
 
 /**

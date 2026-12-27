@@ -131,6 +131,34 @@ describe('vue bindings', () => {
     expect(() => older.stop()).not.toThrow();
   });
 
+  it('usePlayerModel follows the element and takes the model away with the scope', async () => {
+    const spy = vi.fn();
+    installWebgui({ showPlayerModel: spy });
+    const { usePlayerModel } = await import('../src/vue/index');
+    const el = document.createElement('div');
+    let x = 10;
+    el.getBoundingClientRect = () => ({ x, y: 0, width: 5, height: 6 }) as DOMRect;
+    const frames = () => new Promise((resolve) => setTimeout(resolve, 60));
+
+    const target = ref<HTMLElement | null>(null);
+    const { value: shown, stop } = inScope(() => usePlayerModel(target));
+    expect(shown.value).toBe(false);
+    target.value = el;
+    await nextTick();
+    expect(shown.value).toBe(true);
+    await frames();
+    expect(spy).toHaveBeenCalledTimes(1);
+    x = 20;
+    await frames();
+    expect(spy).toHaveBeenCalledTimes(2);
+    expect(spy.mock.lastCall?.[0].x).toBe(20);
+
+    stop();
+    expect(spy).toHaveBeenLastCalledWith(null);
+    await frames();
+    expect(spy).toHaveBeenCalledTimes(3);
+  });
+
   it('re-exports the core surface', async () => {
     const mod = await import('../src/vue/index');
     expect(typeof mod.emitServer).toBe('function');

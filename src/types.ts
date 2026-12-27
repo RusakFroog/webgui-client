@@ -359,6 +359,14 @@ export interface WebGUIScreen {
   height: number;
 }
 
+/** A part of the viewport, in CSS pixels; a `DOMRect` is one. */
+export interface WebGUIRect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
 export interface WebGUINamespace {
   client?: WebGUIClient;
   /**
@@ -395,6 +403,8 @@ export interface WebGUINamespace {
   showToast?: (toast: WebGUIToast) => void;
   /** Hides the vanilla HUD elements this page draws itself. Mod 2.6.0+. */
   hideVanilla?: (elements: VanillaHudElement[]) => void;
+  /** Draws the player's model above the page; null takes it away. Mod 2.11.1+. */
+  showPlayerModel?: (rect: WebGUIRect | null) => void;
   /** Plays a game sound under the player's volume settings. Mod 2.6.0+. */
   playSound?: (id: string, options?: WebGUISoundOptions) => void;
   /** Says something in chat as the player; trusted origins only. Mod 2.1.0+. */

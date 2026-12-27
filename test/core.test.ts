@@ -211,6 +211,20 @@ describe('2.1.0 additions', () => {
     expect(hideVanilla).toHaveBeenCalledWith(['hotbar', 'bossbar']);
   });
 
+  it('showPlayerModel says whether the game draws the model', async () => {
+    const { showPlayerModel } = await import('../src/actions');
+    const rect = { x: 1, y: 2, width: 3, height: 4 };
+    expect(showPlayerModel(rect)).toBe(false);
+    const ns = installWebgui();
+    expect(showPlayerModel(rect)).toBe(false);
+    const spy = vi.fn();
+    Object.assign(ns, { showPlayerModel: spy });
+    expect(showPlayerModel(rect)).toBe(true);
+    expect(spy).toHaveBeenCalledWith(rect);
+    ns.screen = { id: 'wall', width: 1, height: 1 };
+    expect(showPlayerModel(rect)).toBe(false);
+  });
+
   it('resolvePlaceholders passes through, and rejects without support', async () => {
     const { resolvePlaceholders } = await import('../src/actions');
     await expect(resolvePlaceholders(['player:name'])).rejects.toThrow(/2\.1\.0/);
